@@ -3,64 +3,64 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bahasa Arab Tahun 3 - Dalam Kelas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bahasa Arab Tahun 3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#b8c9ce;font-family:Arial}
-#scene{position:fixed;inset:0}
-canvas{display:block}
-#top{
- position:fixed;top:8px;left:0;width:100%;
- display:flex;justify-content:center;gap:5px;
- padding:4px;z-index:5
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c6d7df}
+#scene{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#controls{
+ position:fixed;top:env(safe-area-inset-top,5px);
+ left:0;width:100%;display:flex;justify-content:center;
+ gap:5px;padding:7px 5px;z-index:10
 }
 .mode{
+ flex:1;max-width:155px;min-width:0;
+ padding:12px 4px;border-radius:16px;
+ border:2px solid white;background:#49236d;
+ color:white;font-size:clamp(10px,2.7vw,15px);
+ font-weight:bold;box-shadow:0 3px 8px #0005
+}
+.mode.active{background:#ffc52d;color:#352000}
+#tools{
+ position:fixed;right:10px;top:95px;
+ display:flex;flex-direction:column;gap:9px;z-index:10
+}
+.tool{
+ width:43px;height:43px;border-radius:50%;
+ border:2px solid white;background:#49236d;
+ color:white;font-size:24px;font-weight:bold
+}
+#fullscreen{
+ position:fixed;top:10px;right:10px;z-index:12;
+ transform:translateY(54px);
+ background:#49236d;color:white;
  border:2px solid white;border-radius:18px;
- background:#45216b;color:white;
- padding:11px 12px;font-weight:bold;
- font-size:clamp(11px,2.8vw,16px)
-}
-.mode.active{background:#ffc629;color:#382000}
-#zoom{
- position:fixed;right:12px;top:90px;
- display:flex;flex-direction:column;gap:9px;z-index:5
-}
-#zoom button{
- width:45px;height:45px;border-radius:50%;
- border:2px solid white;background:#45216b;
- color:white;font-size:26px;font-weight:bold
+ padding:9px;font-weight:bold;font-size:11px
 }
 #reset{
- position:fixed;bottom:16px;left:12px;z-index:5;
- background:#45216b;color:white;border:0;
- padding:12px 16px;border-radius:20px;font-weight:bold
-}
-#notice{
- position:fixed;top:65px;left:50%;
- transform:translateX(-50%);
- background:#fff0c9;color:#48265b;
- border:2px solid #ffcf3c;border-radius:18px;
- padding:9px 15px;text-align:center;
- font-weight:bold;font-size:13px;
- pointer-events:none;z-index:4
+ position:fixed;bottom:12px;left:10px;z-index:10;
+ border:2px solid white;border-radius:18px;
+ padding:10px 13px;background:#49236d;
+ color:white;font-weight:bold
 }
 </style>
 </head>
 <body>
 <div id="scene"></div>
 
-<div id="top">
-<button class="mode active" data-mode="1">1. SEBUTAN</button>
-<button class="mode" data-mode="2">2. BACAAN AYAT</button>
-<button class="mode" data-mode="3">3. UNGKAPAN</button>
+<div id="controls">
+ <button class="mode active" data-mode="1">1. SEBUTAN</button>
+ <button class="mode" data-mode="2">2. BACAAN AYAT</button>
+ <button class="mode" data-mode="3">3. UNGKAPAN</button>
 </div>
 
-<div id="notice">Seret jari untuk pusing · Cubit untuk zum</div>
+<button id="fullscreen">⛶ Skrin penuh</button>
 
-<div id="zoom">
-<button id="plus">+</button>
-<button id="minus">−</button>
+<div id="tools">
+ <button class="tool" id="plus">+</button>
+ <button class="tool" id="minus">−</button>
 </div>
 
 <button id="reset">↻ Reset pandangan</button>
@@ -77,124 +77,139 @@ import * as THREE from "three";
 import {OrbitControls} from
 "three/addons/controls/OrbitControls.js";
 
-// DATA 15 PERKATAAN
+// DATA ASAL 15 PERKATAAN
 const words=[
-["كُرْسِيٌّ","هَذَا كُرْسِيٌّ"],
-["مَكْتَبٌ","هَذَا مَكْتَبٌ"],
-["سَبُّورَةٌ","تِلْكَ سَبُّورَةٌ"],
-["مِمْحَاةٌ","هَذِهِ مِمْحَاةٌ"],
-["قَلَمٌ","هَذَا قَلَمٌ"],
-["كِتَابٌ","هَذَا كِتَابٌ"],
-["دَفْتَرٌ","تِلْكَ دَفْتَرٌ"],
-["مِسْطَرَةٌ","هَذِهِ مِسْطَرَةٌ"],
-["مِقْلَمَةٌ","تِلْكَ مِقْلَمَةٌ"],
-["دُولَابٌ","ذَلِكَ دُولَابٌ"],
-["بَابٌ","هَذَا بَابٌ"],
-["نَافِذَةٌ","هَذِهِ نَافِذَةٌ"],
-["مِرْوَحَةٌ","تِلْكَ مِرْوَحَةٌ"],
-["سَلَّةُ الْمُهْمَلَاتِ","ذَلِكَ سَلَّةُ الْمُهْمَلَاتِ"],
-["مِصْبَاحٌ","ذَلِكَ مِصْبَاحٌ"]
+ ["كُرْسِيٌّ","هَذِهِ كُرْسِيٌّ"],
+ ["مَكْتَبٌ","هَذَا مَكْتَبٌ"],
+ ["سَبُّورَةٌ","تِلْكَ سَبُّورَةٌ"],
+ ["مِمْحَاةٌ","هَذِهِ مِمْحَاةٌ"],
+ ["قَلَمٌ","هَذَا قَلَمٌ"],
+ ["كِتَابٌ","هَذَا كِتَابٌ"],
+ ["دَفْتَرٌ","تِلْكَ دَفْتَرٌ"],
+ ["مِسْطَرَةٌ","هَذِهِ مِسْطَرَةٌ"],
+ ["مِقْلَمَةٌ","تِلْكَ مِقْلَمَةٌ"],
+ ["دُولَابٌ","ذَلِكَ دُولَابٌ"],
+ ["بَابٌ","هَذَا بَابٌ"],
+ ["نَافِذَةٌ","هَذِهِ نَافِذَةٌ"],
+ ["مِرْوَحَةٌ","تِلْكَ مِرْوَحَةٌ"],
+ ["سَلَّةُ الْمُهْمَلَاتِ","ذَلِكَ سَلَّةُ الْمُهْمَلَاتِ"],
+ ["مِصْبَاحٌ","ذَلِكَ مِصْبَاحٌ"]
 ];
 
-const phrases=[
-"تَفَضَّلْ!",
-"مِنْ فَضْلِكَ!",
-"مُمْتَازٌ!"
+const daily=[
+ "تَفَضَّلْ!",
+ "مِنْ فَضْلِكَ!",
+ "مُمْتَازٌ!"
 ];
 
 let mode=1;
 
+// THREE SCENE
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bc9df);
-scene.fog=new THREE.Fog(0x9bc9df,45,85);
+scene.background=new THREE.Color(0x9ccde4);
 
 const camera=new THREE.PerspectiveCamera(
-55,innerWidth/innerHeight,.1,150
+ 55,innerWidth/innerHeight,.1,300
 );
 
-// JARAK PERMULAAN LEBIH JAUH
-camera.position.set(0,13,32);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.querySelector("#scene").appendChild(renderer.domElement);
+
+renderer.setSize(innerWidth,innerHeight);
 
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
 controls.dampingFactor=.07;
-controls.enablePan=true;
-controls.minDistance=14;
-controls.maxDistance=48;
+controls.enableRotate=true;
+controls.enableZoom=true;
+controls.enablePan=false;
+controls.minDistance=8;
+controls.maxDistance=150;
 controls.maxPolarAngle=Math.PI*.49;
-controls.target.set(0,3,0);
+controls.target.set(0,4,0);
 
-// CAHAYA
-scene.add(new THREE.HemisphereLight(0xffffff,0x82725d,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.5);
-sun.position.set(-10,20,12);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-scene.add(sun);
+// KIRA JARAK KAMERA IKUT SAIZ SKRIN
+function fitCamera(){
+ const aspect=innerWidth/innerHeight;
+ camera.aspect=aspect;
+ camera.fov=55;
+ camera.updateProjectionMatrix();
 
-const material=(color,roughness=.8)=>
-new THREE.MeshStandardMaterial({color,roughness});
+ const width=27;
+ const height=14;
+ const halfFov=THREE.MathUtils.degToRad(camera.fov/2);
 
-const wood=material(0x98602d);
-const wood2=material(0xc58a48);
-const floorMat=material(0xd5c1a6);
-const wallMat=material(0xf1dfc5);
-const green=material(0x08704c);
-const blue=material(0x258bc9);
-const pink=material(0xe875ae);
-const white=material(0xf6f2e9);
-const yellow=material(0xffc62c);
-const metal=material(0x9ca9b0,.35);
-const dark=material(0x49321f);
+ const distance=Math.max(
+  width/(2*Math.tan(halfFov)*aspect),
+  height/(2*Math.tan(halfFov))
+ )*1.35;
 
-function box(parent,x,y,z,w,h,d,m){
+ const target=new THREE.Vector3(0,4,0);
+ const direction=new THREE.Vector3(0,.48,1).normalize();
+
+ camera.position.copy(target).addScaledVector(direction,distance);
+ controls.target.copy(target);
+ controls.update();
+}
+fitCamera();
+
+// LIGHT
+scene.add(new THREE.HemisphereLight(0xffffff,0x76604b,2));
+
+const sunlight=new THREE.DirectionalLight(0xffffff,2.3);
+sunlight.position.set(-10,20,12);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(1024,1024);
+scene.add(sunlight);
+
+// MATERIAL
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+const wood=M(0x99602d);
+const wood2=M(0xc58a48);
+const dark=M(0x49321f);
+const floor=M(0xd5c1a6);
+const wall=M(0xf1dfc5);
+const green=M(0x08704c);
+const blue=M(0x258bc9);
+const pink=M(0xe875ae);
+const white=M(0xf6f2e9);
+const yellow=M(0xffc62c);
+const metal=M(0x9ca9b0);
+
+// OBJECT HELPERS
+function box(p,x,y,z,w,h,d,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  o.position.set(x,y,z);
- o.castShadow=true;
- o.receiveShadow=true;
- parent.add(o);
- return o;
+ o.castShadow=true;o.receiveShadow=true;
+ p.add(o);return o;
 }
-function cyl(parent,x,y,z,r1,r2,h,m){
- const o=new THREE.Mesh(
- new THREE.CylinderGeometry(r1,r2,h,24),m);
- o.position.set(x,y,z);
- o.castShadow=true;
- parent.add(o);
- return o;
+function cyl(p,x,y,z,r1,r2,h,m){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,20),m);
+ o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;
 }
-function ball(parent,x,y,z,r,m){
- const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);
- o.position.set(x,y,z);
- o.castShadow=true;
- parent.add(o);
- return o;
+function ball(p,x,y,z,r,m){
+ const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m);
+ o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;
 }
 
-// KELAS
-box(scene,0,-.3,0,25,.5,22,floorMat);
+// KELAS 3D
+box(scene,0,-.3,0,25,.5,22,floor);
+box(scene,0,6,-11,25,12,.4,wall);
+box(scene,-12.3,6,0,.4,12,22,wall);
+box(scene,12.3,6,0,.4,12,22,wall);
+box(scene,0,12.2,0,25,.35,22,wall);
 
-// DINDING BELAKANG DAN SISI
-box(scene,0,6,-11,25,12,.4,wallMat);
-box(scene,-12.3,6,0,.4,12,22,wallMat);
-box(scene,12.3,6,0,.4,12,22,wallMat);
-
-// BUMBUNG
-box(scene,0,12.2,0,25,.35,22,wallMat);
-
-// TINGKAP BELAKANG
-for(let x of [-8,0,8]){
+// TINGKAP
+for(const x of [-8,0,8]){
  box(scene,x,7.5,-10.72,4.2,3,.12,wood);
- box(scene,x,7.5,-10.62,3.9,2.7,.08,
- material(0x76c9ed));
+ box(scene,x,7.5,-10.62,3.9,2.7,.08,M(0x76c9ed));
  box(scene,x,7.5,-10.5,.12,2.7,.08,white);
  box(scene,x,7.5,-10.5,3.9,.12,.08,white);
 }
@@ -207,87 +222,82 @@ box(board,0,0,0,9,3.5,.3,wood);
 box(board,0,0,.2,8.6,3.1,.08,green);
 
 // MEJA GURU
-const teacherDesk=new THREE.Group();
-teacherDesk.position.set(0,0,-7);
-scene.add(teacherDesk);
-box(teacherDesk,0,2,0,6,.35,2.3,wood2);
-box(teacherDesk,0,.95,0,5.5,1.8,2,dark);
-for(let x of [-2.5,2.5])
-for(let z of [-.8,.8])
-box(teacherDesk,x,.9,z,.18,1.8,.18,wood);
+const teacher=new THREE.Group();
+teacher.position.set(0,0,-7);
+scene.add(teacher);
+box(teacher,0,2,0,6,.35,2.3,wood2);
+box(teacher,0,.95,0,5.5,1.8,2,dark);
+for(const x of [-2.5,2.5])
+for(const z of [-.8,.8])
+box(teacher,x,.9,z,.18,1.8,.18,wood);
 
 // MEJA MURID
 function desk(x,z){
  const g=new THREE.Group();
- g.position.set(x,0,z);
- scene.add(g);
+ g.position.set(x,0,z);scene.add(g);
  box(g,0,1.8,0,3,.3,1.9,wood2);
- for(let a of [-1,1])
- for(let b of [-1,1])
+ for(const a of [-1,1])
+ for(const b of [-1,1])
  box(g,a*1.3,.9,b*.75,.17,1.8,.17,dark);
 }
-desk(-7,0);
-desk(7,0);
-desk(-7,6);
-desk(7,6);
+desk(-7,0);desk(7,0);
+desk(-7,6);desk(7,6);
 
-// OBJEK YANG BOLEH DISENTUH
+// OBJEK SENTUH
 const clickable=[];
-const groups=[];
 
-function object(index,x,y,z){
+function obj(i,x,y,z){
  const g=new THREE.Group();
  g.position.set(x,y,z);
- g.userData.index=index;
+ g.userData.index=i;
  scene.add(g);
- groups[index]=g;
  clickable.push(g);
  return g;
 }
 
 // 1 KERUSI
 {
- const g=object(0,-8,0,-2);
+ const g=obj(0,-8,0,-2);
  box(g,0,1.6,0,1.8,.25,1.5,wood2);
  box(g,0,2.5,-.58,1.8,1.8,.2,wood2);
- for(let x of [-.7,.7])
- for(let z of [-.55,.55])
+ for(const x of [-.7,.7])
+ for(const z of [-.55,.55])
  box(g,x,.8,z,.15,1.6,.15,dark);
 }
 
 // 2 MEJA
 {
- const g=object(1,-3,0,-2);
+ const g=obj(1,-3,0,-2);
  box(g,0,1.6,0,3.5,.3,2.2,wood2);
- for(let x of [-1.4,1.4])
- for(let z of [-.8,.8])
+ for(const x of [-1.4,1.4])
+ for(const z of [-.8,.8])
  box(g,x,.8,z,.15,1.6,.15,dark);
 }
 
 // 3 PAPAN HITAM
 {
- const g=object(2,0,6,-10.25);
+ const g=obj(2,0,6,-10.25);
  box(g,0,0,0,5.5,2.5,.2,wood);
  box(g,0,0,.15,5.2,2.2,.05,green);
 }
 
 // 4 PEMADAM
 {
- const g=object(3,3,0,-2);
+ const g=obj(3,3,0,-2);
  box(g,0,.25,0,.9,.4,.5,white);
  box(g,0,.5,0,.9,.2,.5,pink);
 }
 
 // 5 PEN
 {
- const g=object(4,5,0,-2);
+ const g=obj(4,5,0,-2);
  const p=cyl(g,0,.2,0,.1,.1,1.7,blue);
  p.rotation.z=Math.PI/2;
 }
 
 // 6 BUKU
 {
- const g=object(5,-8,0,3);
+ const g=obj(5,-8,0,3);
  box(g,0,.3,0,1.8,.25,2.2,blue);
  box(g,0,.45,0,1.65,.05,2,white);
  box(g,0,.49,0,.12,.04,2,blue);
@@ -295,30 +305,30 @@ function object(index,x,y,z){
 
 // 7 BUKU LATIHAN
 {
- const g=object(6,-4,0,3);
+ const g=obj(6,-4,0,3);
  box(g,0,.3,0,1.8,.25,2,pink);
  box(g,0,.45,0,1.6,.05,1.8,white);
- for(let z of [-.5,0,.5])
+ for(const z of [-.5,0,.5])
  box(g,0,.5,z,1.2,.025,.03,blue);
 }
 
 // 8 PEMBARIS
 {
- const g=object(7,0,0,3);
+ const g=obj(7,0,0,3);
  const r=box(g,0,.2,0,2.8,.12,.4,yellow);
  r.rotation.y=-.3;
 }
 
 // 9 BEKAS PENSEL
 {
- const g=object(8,4,0,3);
+ const g=obj(8,4,0,3);
  box(g,0,.4,0,1.6,.65,.9,pink);
  box(g,0,.75,0,1.5,.1,.85,yellow);
 }
 
 // 10 ALMARI
 {
- const g=object(9,9,0,-5);
+ const g=obj(9,9,0,-5);
  box(g,0,2.5,0,2.4,5,.9,wood);
  box(g,-.58,2.5,.5,1.05,4.6,.08,wood2);
  box(g,.58,2.5,.5,1.05,4.6,.08,wood2);
@@ -328,7 +338,7 @@ function object(index,x,y,z){
 
 // 11 PINTU
 {
- const g=object(10,-11.95,2,-5);
+ const g=obj(10,-11.95,2,-5);
  box(g,0,0,0,1.8,4.5,.25,dark);
  box(g,0,0,.16,1.55,4.2,.08,wood2);
  ball(g,.55,0,.3,.1,yellow);
@@ -336,17 +346,16 @@ function object(index,x,y,z){
 
 // 12 TINGKAP
 {
- const g=object(11,7,7,-10.5);
+ const g=obj(11,7,7,-10.5);
  box(g,0,0,0,3.4,2.7,.15,wood);
- box(g,0,0,.1,3.15,2.4,.05,
- material(0x73c7ec));
+ box(g,0,0,.1,3.15,2.4,.05,M(0x73c7ec));
  box(g,0,0,.2,.12,2.4,.05,white);
  box(g,0,0,.2,3.15,.12,.05,white);
 }
 
 // 13 KIPAS
 {
- const g=object(12,10,3,1);
+ const g=obj(12,10,3,1);
  cyl(g,0,.5,0,.45,.45,.2,metal);
  ball(g,0,.5,.15,.23,blue);
  for(let i=0;i<4;i++){
@@ -359,50 +368,43 @@ function object(index,x,y,z){
 
 // 14 TONG SAMPAH
 {
- const g=object(13,9,0,4);
+ const g=obj(13,9,0,4);
  cyl(g,0,.8,0,.65,.48,1.6,blue);
  cyl(g,0,1.65,0,.68,.68,.13,metal);
 }
 
 // 15 LAMPU
 {
- const g=object(14,0,9,-3);
+ const g=obj(14,0,9,-3);
  cyl(g,0,.5,0,.04,.04,1,metal);
  ball(g,0,-.1,0,.4,yellow);
 }
 
-// MODE 3: TIGA OBJEK UNGKAPAN
-const phraseObjects=[];
-function phraseObject(i,x,z){
+// TIGA OBJEK UNTUK UNGKAPAN
+function phraseObj(i,x,z){
  const g=new THREE.Group();
  g.position.set(x,0,z);
  g.userData.phrase=i;
- scene.add(g);
- phraseObjects.push(g);
- clickable.push(g);
- return g;
+ scene.add(g);clickable.push(g);return g;
 }
 
-// Ikon buku
+// Buku
 {
- const g=phraseObject(0,-3,7);
- box(g,0,.3,0,1.4,.3,1.5,blue);
- box(g,0,.48,0,1.2,.04,1.3,white);
+ const g=phraseObj(0,-3,8);
+ box(g,0,.3,0,1.5,.3,1.5,blue);
+ box(g,0,.48,0,1.3,.04,1.3,white);
 }
-// Ikon loceng
+// Loceng
 {
- const g=phraseObject(1,0,7);
+ const g=phraseObj(1,0,8);
  cyl(g,0,.5,0,.55,.25,.8,yellow);
  ball(g,0,.05,0,.13,metal);
 }
-// Ikon bintang
+// Bintang
 {
- const g=phraseObject(2,3,7);
- const star=new THREE.Mesh(
- new THREE.IcosahedronGeometry(.7,0),yellow);
- star.position.y=.8;
- star.castShadow=true;
- g.add(star);
+ const g=phraseObj(2,3,8);
+ const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.7,0),yellow);
+ s.position.y=.8;s.castShadow=true;g.add(s);
 }
 
 // AUDIO
@@ -410,12 +412,10 @@ function speak(text){
  if(!window.speechSynthesis)return;
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(text);
- u.lang="ar-SA";
- u.rate=.78;
- u.pitch=1;
- const v=speechSynthesis.getVoices();
- const arabic=v.find(x=>x.lang.toLowerCase().startsWith("ar"));
- if(arabic)u.voice=arabic;
+ u.lang="ar-SA";u.rate=.78;u.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const v=voices.find(x=>x.lang.toLowerCase().startsWith("ar"));
+ if(v)u.voice=v;
  speechSynthesis.speak(u);
 }
 
@@ -429,59 +429,71 @@ document.querySelectorAll(".mode").forEach(btn=>{
  });
 });
 
-// SENTUH OBJEK
+// SENTUH GAMBAR
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 
 renderer.domElement.addEventListener("pointerup",e=>{
  const rect=renderer.domElement.getBoundingClientRect();
- pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
- raycaster.setFromCamera(pointer,camera);
+ pointer.x=(e.clientX/rect.width)*2-1;
+ pointer.y=-(e.clientY/rect.height)*2+1;
 
+ raycaster.setFromCamera(pointer,camera);
  const hits=raycaster.intersectObjects(clickable,true);
  if(!hits.length)return;
 
- let obj=hits[0].object;
- while(obj && obj.userData.index===undefined &&
-       obj.userData.phrase===undefined){
-  obj=obj.parent;
+ let o=hits[0].object;
+ while(o && o.userData.index===undefined &&
+       o.userData.phrase===undefined){
+  o=o.parent;
  }
- if(!obj)return;
+ if(!o)return;
 
- // MODE 3
  if(mode===3){
-  if(obj.userData.phrase!==undefined){
-   speak(phrases[obj.userData.phrase]);
-  }
+  if(o.userData.phrase!==undefined)
+   speak(daily[o.userData.phrase]);
   return;
  }
 
- // MODE 1 DAN 2
- if(obj.userData.index!==undefined){
-  const item=words[obj.userData.index];
-  speak(item[mode-1]);
+ if(o.userData.index!==undefined){
+  const item=words[o.userData.index];
+  speak(mode===1?item[0]:item[1]);
  }
 });
 
-// ZOOM MANUAL
+// ZOOM
 document.getElementById("plus").onclick=()=>{
- camera.position.sub(controls.target)
- .multiplyScalar(.85).add(controls.target);
+ const v=camera.position.clone().sub(controls.target);
+ v.multiplyScalar(.8);
+ camera.position.copy(controls.target).add(v);
  controls.update();
 };
 document.getElementById("minus").onclick=()=>{
- camera.position.sub(controls.target)
- .multiplyScalar(1.18).add(controls.target);
+ const v=camera.position.clone().sub(controls.target);
+ v.multiplyScalar(1.2);
+ camera.position.copy(controls.target).add(v);
  controls.update();
 };
 
 // RESET
-document.getElementById("reset").onclick=()=>{
- camera.position.set(0,13,32);
- controls.target.set(0,3,0);
- controls.update();
+document.getElementById("reset").onclick=fitCamera;
+
+// SKRIN PENUH
+document.getElementById("fullscreen").onclick=async()=>{
+ try{
+  if(!document.fullscreenElement)
+   await document.documentElement.requestFullscreen();
+  else
+   await document.exitFullscreen();
+ }catch(e){}
 };
+
+// RESIZE
+function resize(){
+ renderer.setSize(innerWidth,innerHeight);
+ fitCamera();
+}
+window.addEventListener("resize",resize);
 
 // ANIMASI
 function animate(){
@@ -491,11 +503,7 @@ function animate(){
 }
 animate();
 
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
+if(window.speechSynthesis)speechSynthesis.getVoices();
 </script>
 </body>
 </html>
