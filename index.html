@@ -24,14 +24,17 @@ header{flex:none;background:linear-gradient(100deg,#481080,#a42ac0);color:white;
 .obj.near{border-color:#42cf96;box-shadow:0 5px #17885d,0 0 0 4px #fff8}.emoji{font-size:clamp(24px,6vw,36px);line-height:1}.num{font-size:10px;font-weight:900}
 #player{position:absolute;left:50%;top:59%;transform:translate(-50%,-50%);z-index:7;text-align:center;pointer-events:none}#avatar{font-size:48px;line-height:48px;filter:drop-shadow(0 3px 2px #654)}#playerName{background:#fff;border-radius:12px;padding:1px 9px;font-size:11px;font-weight:900}
 #hint{position:absolute;z-index:9;top:2%;left:50%;transform:translateX(-50%);width:82%;text-align:center;background:#fffdf1;border:3px solid #ffda4b;border-radius:22px;padding:8px;font-size:clamp(11px,2.8vw,14px);font-weight:900;box-shadow:0 4px 10px #5437}
-#learn{position:absolute;z-index:10;bottom:2%;left:50%;transform:translateX(-50%);width:min(88%,430px);background:#fffdf4;border:4px solid #ffd64a;border-radius:19px;padding:8px;text-align:center;display:none;box-shadow:0 6px 18px #32164b77}
-#learn.show{display:block}#arabic{font-size:clamp(27px,7vw,37px);font-weight:950}#malay{font-size:17px;color:#13865b;font-weight:950}#sentence{font-size:clamp(19px,5vw,25px);font-weight:900;margin-top:5px}#sentenceMeaning{font-size:13px}
-.actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:6px}.audio{border:0;border-radius:18px;padding:7px 11px;background:#4c2181;color:#fff;font-weight:850;font-size:12px}
-footer{flex:none;min-height:116px;background:linear-gradient(#39156d,#260d50);padding:7px 8px max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px}
-#menus{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.menu{border:0;border-radius:22px;padding:9px 10px;background:#fff;color:#4b2178;font-weight:900;font-size:11px;box-shadow:0 3px #c7a8e8}
+#learn{position:absolute;z-index:10;top:57%;left:50%;transform:translate(-50%,-50%);width:min(68%,280px);background:#fffdf4;border:3px solid #ffd64a;border-radius:15px;padding:6px 9px;text-align:center;display:none;box-shadow:0 5px 14px #32164b66;pointer-events:auto}
+#learn.show{display:block}#arabic{font-size:clamp(22px,5.5vw,29px);font-weight:950;line-height:1.15}#malay{font-size:14px;color:#13865b;font-weight:950}#sentence{font-size:clamp(16px,4vw,20px);font-weight:900;margin-top:3px}#sentenceMeaning{font-size:11px}
+.actions{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:4px}.audio{border:0;border-radius:16px;padding:5px 8px;background:#4c2181;color:#fff;font-weight:850;font-size:10px}
+footer{flex:none;min-height:126px;background:linear-gradient(145deg,#42127d,#210a4c);padding:9px 9px max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border-top:3px solid #7450a0}
+#menus{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:center}
+.menu{border:1px solid #e6d8ff;border-radius:16px;padding:9px 6px;background:linear-gradient(180deg,#fff,#eee5ff);color:#492078;font-weight:950;font-size:clamp(10px,2.7vw,12px);box-shadow:0 3px 0 #b99cdd,0 5px 10px #14072b55;min-height:37px}
+.menu:active{transform:translateY(2px);box-shadow:0 1px 0 #b99cdd}
 #joyArea{width:108px;height:108px;flex:none;display:grid;place-items:center;touch-action:none}#joyBase{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#744aa4,#32145b);border:4px solid #b397d8;position:relative;box-shadow:inset 0 3px 10px #16072a,0 3px 8px #16072a}#knob{position:absolute;left:50%;top:50%;width:43px;height:43px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(#fff,#d8c9f5);border:3px solid white;box-shadow:0 3px 8px #16072a}
 #modal{position:fixed;inset:0;z-index:30;background:#180a2dcc;display:none;align-items:center;justify-content:center;padding:12px}#modal.open{display:flex}#box{width:min(540px,100%);max-height:88dvh;overflow:auto;background:#fffdf2;border-radius:20px;padding:16px}#box h2{text-align:center;margin:4px}.close{float:right;border:0;border-radius:50%;background:#e65b52;color:white;width:30px;height:30px;font-size:19px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #ddd}.row b{font-size:22px}.opt{display:block;width:100%;padding:12px;margin:6px 0;border:2px solid #ddd;border-radius:12px;background:white;font-weight:850}
-@media(max-width:420px){footer{min-height:122px}#joyArea{width:94px;height:94px}#joyBase{width:88px;height:88px}.menu{padding:8px;font-size:10px}}
+#quizBtn{grid-column:1 / -1;background:linear-gradient(180deg,#ffe78c,#ffca43);color:#4d2671;border-color:#fff0ad}
+@media(max-width:420px){footer{min-height:126px}#joyArea{width:92px;height:92px}#joyBase{width:86px;height:86px}.menu{padding:8px 5px;font-size:10px;min-height:35px}}
 </style>
 </head>
 <body>
@@ -41,7 +44,7 @@ footer{flex:none;min-height:116px;background:linear-gradient(#39156d,#260d50);pa
 <div class="win left"></div><div class="win right"></div>
 <div class="board"><div>فِي الْفَصْلِ<small>DALAM KELAS</small></div></div><div class="shelf"></div><div class="floorline"></div><div class="door"></div>
 <div id="objects"></div><div id="player"><div id="avatar">👦🏻</div><div id="playerName">Murid</div></div>
-<div id="hint">Gerakkan murid dengan joystick. Dekati objek untuk belajar!</div>
+<div id="hint">Dekati objek di dalam kelas untuk mula belajar!</div>
 <div id="learn"><div id="arabic"></div><div id="malay"></div><div id="sentence"></div><div id="sentenceMeaning"></div><div class="actions"><button class="audio" id="hearAr">🔊 Arab</button><button class="audio" id="hearMs">🔊 Melayu</button><button class="audio" id="hearSentence">🔊 Ayat</button></div></div>
 </div></main>
 <footer><div id="menus"><button class="menu" id="vocabBtn">📚 Kosa Kata</button><button class="menu" id="demoBtn">👉 Ayat Kata Tunjuk</button><button class="menu" id="phraseBtn">💬 Ungkapan Harian</button><button class="menu" id="exampleBtn">✍️ Contoh Ayat</button><button class="menu" id="quizBtn">🎯 Misi</button></div><div id="joyArea"><div id="joyBase"><div id="knob"></div></div></div></footer>
@@ -65,13 +68,13 @@ const items=[
 {ar:"سَلَّةُ الْمُهْمَلَات",ms:"Tong sampah",em:"🗑️",demo:"ذَلِكَ سَلَّةُ الْمُهْمَلَاتِ",demoMs:"Itu tong sampah."},
 {ar:"مِصْبَاح",ms:"Lampu",em:"💡",demo:"ذَلِكَ مِصْبَاحٌ",demoMs:"Itu lampu."}
 ];
-const pos=[[18,59],[39,68],[50,39],[50,57],[66,69],[28,49],[78,57],[43,61],[58,76],[84,69],[13,77],[17,31],[79,32],[87,48],[51,42]];
+const pos=[[12,52],[31,52],[50,52],[69,52],[88,52],[12,67],[31,67],[50,67],[69,67],[88,67],[12,82],[31,82],[50,82],[69,82],[88,82]];
 const objects=document.getElementById("objects");
 items.forEach((v,i)=>{let e=document.createElement("div");e.className="obj";e.style.left=pos[i][0]+"%";e.style.top=pos[i][1]+"%";e.innerHTML=`<span class="emoji">${v.em}</span><span class="num">${i+1}</span>`;e.dataset.i=i;objects.appendChild(e)});
 function say(t,lang){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=lang==="ar-SA"?.78:.9;speechSynthesis.speak(u)}
 function present(i){let v=items[i];document.getElementById("arabic").textContent=v.ar;document.getElementById("malay").textContent=v.ms;document.getElementById("sentence").textContent=v.demo;document.getElementById("sentenceMeaning").textContent=v.demoMs;document.getElementById("learn").classList.add("show");document.getElementById("hearAr").onclick=()=>say(v.ar,"ar-SA");document.getElementById("hearMs").onclick=()=>say(v.ms,"ms-MY");document.getElementById("hearSentence").onclick=()=>{say(v.demo,"ar-SA");setTimeout(()=>say(v.demoMs,"ms-MY"),1900)};say(v.ar,"ar-SA");setTimeout(()=>say(v.ms,"ms-MY"),1500)}
 function hideLearn(){document.getElementById("learn").classList.remove("show");if("speechSynthesis"in window)speechSynthesis.cancel()}
-let x=50,y=59,vx=0,vy=0,active=false,pid=null,last=-1,points=0,lastT=0;
+let x=50,y=93,vx=0,vy=0,active=false,pid=null,last=-1,points=0,lastT=0;
 const base=document.getElementById("joyBase"),knob=document.getElementById("knob");
 function moveStick(e){let r=base.getBoundingClientRect(),ox=e.clientX-(r.left+r.width/2),oy=e.clientY-(r.top+r.height/2),lim=r.width*.34,d=Math.hypot(ox,oy);if(d>lim){ox=ox/d*lim;oy=oy/d*lim}knob.style.left=`calc(50% + ${ox}px)`;knob.style.top=`calc(50% + ${oy}px)`;vx=ox/lim;vy=oy/lim}
 function release(){active=false;pid=null;vx=vy=0;knob.style.left="50%";knob.style.top="50%"}
@@ -79,7 +82,7 @@ base.addEventListener("pointerdown",e=>{e.preventDefault();active=true;pid=e.poi
 base.addEventListener("pointermove",e=>{if(active&&e.pointerId===pid)moveStick(e)});
 base.addEventListener("pointerup",release);base.addEventListener("pointercancel",release);base.addEventListener("lostpointercapture",release);
 function loop(t){let dt=Math.min((t-lastT)/16.67||1,2);lastT=t;if(active){let r=document.getElementById("stage").getBoundingClientRect();x=Math.max(3,Math.min(97,x+vx*.45*dt*100/r.width));y=Math.max(5,Math.min(95,y+vy*.45*dt*100/r.height));document.getElementById("player").style.left=x+"%";document.getElementById("player").style.top=y+"%"}
-let near=-1,dist=1e9;document.querySelectorAll(".obj").forEach((el)=>{el.classList.remove("near");let a=el.getBoundingClientRect(),b=document.getElementById("player").getBoundingClientRect(),d=Math.hypot(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2);if(d<Math.min(78,a.width*.95)&&d<dist){dist=d;near=+el.dataset.i;el.classList.add("near")}});
+let near=-1,dist=1e9;document.querySelectorAll(".obj").forEach((el)=>{el.classList.remove("near");let a=el.getBoundingClientRect(),b=document.getElementById("player").getBoundingClientRect(),d=Math.hypot(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2);if(d<Math.min(48,a.width*.62)&&d<dist){dist=d;near=+el.dataset.i;el.classList.add("near")}});
 if(near!==last){if(near>=0){present(near);points++;document.getElementById("score").textContent=points;document.getElementById("stars").textContent=Math.floor(points/3)}else hideLearn();last=near}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function modal(s){document.getElementById("content").innerHTML=s;document.getElementById("modal").classList.add("open")}
