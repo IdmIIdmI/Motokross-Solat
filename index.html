@@ -657,6 +657,14 @@
  order: 1;
 }
 }
+
+#joystick{position:relative;width:100px;height:100px;flex:0 0 100px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);box-shadow:inset 0 0 18px #ffffff20,0 3px 12px #0003;touch-action:none;user-select:none}
+#joystick .joy-ring{position:absolute;inset:10px;border:1px dashed #ffffff66;border-radius:50%}
+#joyKnob{position:absolute;left:50%;top:50%;width:42px;height:42px;border-radius:50%;transform:translate(-50%,-50%);background:#ffffffa8;border:2px solid white;box-shadow:0 3px 10px #0004;pointer-events:none}
+#bottom{justify-content:flex-start}
+#bottom .menuBtn:first-of-type{margin-left:auto}
+@media(max-width:650px){#joystick{width:88px;height:88px;flex-basis:88px}#joyKnob{width:36px;height:36px}#bottom{gap:4px}}
+
 </style>
 </head>
 <body>
@@ -894,7 +902,11 @@
 , {  arabic: "أَقْرَأُ كِتَابًا.", malay: "Saya membaca buku." 
 } , {
  arabic: "أُرَتِّبُ الْمَكْتَبَ.", malay: "Saya menyusun meja."  }
- ];  const objectPositions = [ [31, 67], [44, 73], [50, 25], [62, 69], [73, 76], [23, 57], [81, 53], [38, 48], [57, 78], [87, 67], [13, 76], [20, 31], [76, 33], [91, 45], [68, 48] ];
+ ];  const objectPositions = [
+  [25,70], [39,75], [50,25], [57,68], [70,76],
+  [22,55], [80,54], [40,51], [58,82], [88,68],
+  [12,76], [18,31], [78,32], [91,45], [68,46]
+];
  const state = {  score: 0, lives: 5, stars: 0, sound: true, playerX: 50, playerY: 77, currentMission: 0, questionIndex: 0, questions: [], answered: false, activeQuestion: null, learned: new Set(), completedMissions: new Set(), student: "Murid" 
 } ;
  const byId = (id) => document.getElementById(id);  function updateStats() {
@@ -1031,7 +1043,37 @@ item.arabic }
  showToast("Bergerak lebih dekat kepada objek dahulu."); }
 }  function updatePlayerPosition() {
  byId("player").style.left = state.playerX + "%";  byId("player").style.top = state.playerY + "%";
-}  function movePlayer(direction) {
+}  let lastAutoObject = -1;
+let lastAutoAt = 0;
+
+function checkAutomaticObjectAudio() {
+  let nearestIndex = -1;
+  let nearestDistance = Infinity;
+  objectPositions.forEach((position, index) => {
+    const dx = state.playerX - position[0];
+    const dy = state.playerY - position[1];
+    const distance = Math.hypot(dx, dy);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = index;
+    }
+  });
+  const now = Date.now();
+  if (nearestIndex >= 0 && nearestDistance < 8 &&
+      (nearestIndex !== lastAutoObject || now - lastAutoAt > 4500)) {
+    lastAutoObject = nearestIndex;
+    lastAutoAt = now;
+    const word = words[nearestIndex];
+    state.learned.add(nearestIndex);
+    const target = document.querySelector('.obj[data-index="' + nearestIndex + '"]');
+    if (target) target.classList.add("learned");
+    byId("hint").textContent = word.arabic + " — " + word.malay;
+    sayArabicMalay(word.arabic, word.malay);
+    updateStats();
+  }
+}
+
+function movePlayer(direction) {
  const step = 3;  if (direction === "up") {
  state.playerY = Math.max(42, state.playerY - step); }
  if (direction === "down") {  state.playerY = Math.min(91, state.playerY + step);
@@ -1039,7 +1081,73 @@ item.arabic }
  state.playerX = Math.max(4, state.playerX - step); }
  if (direction === "right") {  state.playerX = Math.min(96, state.playerX + step);
 }  updatePlayerPosition();
-}  function bindMovementControls() {
+}  function bindJoystick() {
+  const base = byId("joystick");
+  const knob = byId("joyKnob");
+  if (!base || !knob) return;
+  let active = false;
+  let rect = null;
+  let vx = 0;
+  let vy = 0;
+  let frame = null;
+
+  function updateKnob(event) {
+    rect = base.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = event.clientX - cx;
+    let dy = event.clientY - cy;
+    const limit = rect.width * 0.34;
+    const length = Math.hypot(dx, dy);
+    if (length > limit) {
+      dx = dx / length * limit;
+      dy = dy / length * limit;
+    }
+    knob.style.left = "calc(50% + " + dx + "px)";
+    knob.style.top = "calc(50% + " + dy + "px)";
+    vx = dx / limit;
+    vy = dy / limit;
+  }
+
+  function animateMove() {
+    if (!active) return;
+    if (Math.abs(vx) > .12) {
+      state.playerX = Math.max(4, Math.min(96, state.playerX + vx * 1.25));
+    }
+    if (Math.abs(vy) > .12) {
+      state.playerY = Math.max(42, Math.min(91, state.playerY + vy * 1.25));
+    }
+    updatePlayerPosition();
+    checkAutomaticObjectAudio();
+    frame = requestAnimationFrame(animateMove);
+  }
+
+  base.addEventListener("pointerdown", (event) => {
+    active = true;
+    base.setPointerCapture(event.pointerId);
+    updateKnob(event);
+    if (!frame) animateMove();
+  });
+  base.addEventListener("pointermove", (event) => {
+    if (active) updateKnob(event);
+  });
+
+  function stopJoystick() {
+    active = false;
+    vx = 0;
+    vy = 0;
+    if (frame) cancelAnimationFrame(frame);
+    frame = null;
+    knob.style.left = "50%";
+    knob.style.top = "50%";
+  }
+  base.addEventListener("pointerup", stopJoystick);
+  base.addEventListener("pointercancel", stopJoystick);
+  base.addEventListener("lostpointercapture", stopJoystick);
+}
+
+function bindMovementControls() {
+  bindJoystick();
  document.querySelectorAll("[data-dir]").forEach((button) => {  button.addEventListener("click", () => {
  movePlayer(button.dataset.dir); }
 );  button.addEventListener("touchstart", (event) => {
