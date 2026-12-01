@@ -3,269 +3,561 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Bahasa Arab Tahun 3 - Kelas 360</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bahasa Arab Tahun 3 - Dalam Kelas</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#241044;font-family:Arial,sans-serif;touch-action:none}
-#app{position:fixed;inset:0;overflow:hidden}
-#view{position:absolute;inset:0;overflow:hidden;background:#8bdcf2;touch-action:none}
-#world{position:absolute;width:1600px;height:900px;left:50%;top:50%;transform-origin:center center}
-svg{width:100%;height:100%;display:block}
-#topbar{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;z-index:10;pointer-events:none}
-.pill{pointer-events:auto;border:1px solid #fff9;background:#29104ddd;color:white;border-radius:22px;padding:9px 13px;font-weight:bold}
-#help{position:absolute;top:62px;left:50%;transform:translateX(-50%);background:#fff9e9;border:3px solid #ffd84c;border-radius:22px;padding:9px 15px;text-align:center;color:#35135c;font-weight:bold;font-size:13px;width:max-content;max-width:85%;z-index:5}
-#joy{position:absolute;right:16px;bottom:22px;width:112px;height:112px;border-radius:50%;border:3px solid #ffffff85;background:#ffffff25;backdrop-filter:blur(3px);z-index:12;touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;background:#ffffffb5;box-shadow:0 3px 10px #0005}
-#zoom{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;gap:8px}
-.zoom{width:40px;height:40px;border:1px solid white;border-radius:50%;background:#29104ddd;color:white;font-size:24px}
-#reset{position:absolute;left:12px;bottom:20px;z-index:12}
+body{
+ margin:0;overflow:hidden;background:#182b3c;
+ font-family:Arial,sans-serif;color:white;
+}
+#scene{position:fixed;inset:0}
+canvas{display:block}
+#top{
+ position:fixed;top:8px;left:0;width:100%;
+ display:flex;justify-content:center;gap:7px;
+ padding:5px;z-index:5;
+}
+.mode{
+ border:2px solid #fff;border-radius:18px;
+ padding:11px 15px;font-weight:bold;
+ font-size:clamp(12px,2.8vw,17px);
+ background:#49308d;color:white;
+ box-shadow:0 3px 8px #0008;
+}
+.mode.active{background:#ffb900;color:#382000}
+#info{
+ position:fixed;top:65px;left:50%;
+ transform:translateX(-50%);
+ background:#111c;border:1px solid #fff8;
+ padding:8px 15px;border-radius:15px;
+ text-align:center;font-size:13px;
+ z-index:4;white-space:nowrap;
+}
+#panel{
+ position:fixed;bottom:12px;left:50%;
+ transform:translateX(-50%);
+ width:min(95%,600px);
+ background:#24104cdd;border:2px solid #ffdb42;
+ border-radius:18px;padding:10px;
+ text-align:center;z-index:5;
+ display:none;
+}
+#arabic{
+ font-size:30px;color:#ffec55;
+ font-weight:bold;direction:rtl;
+ margin:5px;
+}
+#meaning{font-size:15px;color:white;margin:5px}
+#phrases{
+ position:fixed;bottom:12px;left:0;width:100%;
+ display:none;justify-content:center;gap:8px;
+ padding:8px;z-index:6;
+}
+.phrase{
+ background:#fff;color:#35116c;
+ border:3px solid #ffce31;border-radius:17px;
+ padding:12px 8px;flex:1;max-width:180px;
+ text-align:center;font-weight:bold;
+ box-shadow:0 3px 8px #0008;
+}
+.phrase .ar{font-size:23px;direction:rtl}
+.phrase .ms{font-size:12px;margin-top:5px}
+#hint{
+ position:fixed;bottom:7px;left:50%;
+ transform:translateX(-50%);
+ color:white;background:#0009;padding:5px 12px;
+ border-radius:12px;font-size:11px;
+ z-index:3;pointer-events:none;
+}
+#reset{
+ position:fixed;right:10px;top:68px;
+ z-index:5;border:0;border-radius:50%;
+ width:42px;height:42px;font-size:20px;
+ background:#fff;color:#222;
+}
 </style>
 </head>
+
 <body>
-<div id="app">
- <div id="view">
-  <div id="world">
-   <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-     <linearGradient id="wall" x2="0" y2="1">
-      <stop stop-color="#ffe8ca"/><stop offset="1" stop-color="#d9ad83"/>
-     </linearGradient>
-     <linearGradient id="floor" x2="0" y2="1">
-      <stop stop-color="#e9d8cb"/><stop offset="1" stop-color="#a9a1a5"/>
-     </linearGradient>
-     <linearGradient id="wood" x2="0" y2="1">
-      <stop stop-color="#e9a94c"/><stop offset="1" stop-color="#9b5422"/>
-     </linearGradient>
-     <filter id="shadow">
-      <feGaussianBlur stdDeviation="8"/>
-     </filter>
-     <g id="desk">
-      <rect x="5" y="65" width="220" height="115" rx="8" fill="#65401f"/>
-      <rect x="0" y="20" width="230" height="70" rx="8" fill="url(#wood)" stroke="#854719" stroke-width="7"/>
-      <path d="M20 90V180M210 90V180" stroke="#555" stroke-width="13"/>
-      <rect x="25" y="0" width="180" height="25" rx="5" fill="#f5bf65"/>
-     </g>
-     <g id="chair">
-      <rect x="0" y="0" width="90" height="85" rx="12" fill="#b66a2d" stroke="#71401d" stroke-width="8"/>
-      <rect x="8" y="80" width="75" height="55" rx="8" fill="#d68b42" stroke="#71401d" stroke-width="7"/>
-      <path d="M12 130L5 190M78 130L85 190" stroke="#555" stroke-width="10"/>
-     </g>
-    </defs>
+<div id="scene"></div>
 
-    <!-- Dinding dan siling -->
-    <rect width="1600" height="900" fill="url(#wall)"/>
-    <rect width="1600" height="105" fill="#8b512e"/>
-    <path d="M0 15H1600M0 55H1600M0 95H1600" stroke="#bd8250" stroke-width="5"/>
-
-    <!-- Lampu siling -->
-    <g fill="#fff5bd" stroke="#d18a27" stroke-width="5">
-     <rect x="280" y="25" width="180" height="24" rx="8"/>
-     <rect x="690" y="25" width="180" height="24" rx="8"/>
-     <rect x="1120" y="25" width="180" height="24" rx="8"/>
-    </g>
-
-    <!-- Tingkap kiri -->
-    <g stroke="#8c542e" stroke-width="17">
-     <rect x="25" y="150" width="260" height="310" fill="#85d8f5"/>
-     <path d="M155 150V460M25 305H285"/>
-    </g>
-    <path d="M30 420L100 330L160 400L220 310L280 410" fill="#58ad63"/>
-    <path d="M20 165H285" stroke="#fff1d2" stroke-width="15"/>
-
-    <!-- Tingkap kanan -->
-    <g stroke="#8c542e" stroke-width="17">
-     <rect x="1315" y="150" width="260" height="310" fill="#85d8f5"/>
-     <path d="M1445 150V460M1315 305H1575"/>
-    </g>
-    <path d="M1320 420L1390 330L1450 400L1510 310L1570 410" fill="#58ad63"/>
-
-    <!-- Papan hitam -->
-    <rect x="475" y="190" width="650" height="300" rx="14" fill="#75401f"/>
-    <rect x="495" y="210" width="610" height="260" rx="5" fill="#075b43" stroke="#b17b3e" stroke-width="10"/>
-    <text x="800" y="330" font-size="62" text-anchor="middle" fill="#fff0a7" font-weight="bold">فِي الْفَصْلِ</text>
-    <text x="800" y="395" font-size="34" text-anchor="middle" fill="white">DI DALAM KELAS</text>
-    <rect x="470" y="480" width="660" height="20" fill="#a86a30"/>
-
-    <!-- Almari dan rak buku -->
-    <rect x="315" y="210" width="135" height="340" fill="url(#wood)" stroke="#79451f" stroke-width="9"/>
-    <path d="M315 310H450M315 405H450M315 500H450" stroke="#79451f" stroke-width="8"/>
-    <g font-size="38">
-     <text x="335" y="295">📚📗</text>
-     <text x="335" y="390">📘📙</text>
-     <text x="335" y="485">📕📚</text>
-    </g>
-    <rect x="330" y="220" width="105" height="22" fill="#f2c16a"/>
-
-    <!-- Almari besar -->
-    <rect x="1160" y="210" width="130" height="300" fill="url(#wood)" stroke="#79451f" stroke-width="9"/>
-    <path d="M1225 215V505" stroke="#79451f" stroke-width="7"/>
-    <circle cx="1210" cy="360" r="7" fill="#f8d47b"/>
-    <circle cx="1240" cy="360" r="7" fill="#f8d47b"/>
-
-    <!-- Pintu -->
-    <rect x="1350" y="300" width="140" height="280" rx="8" fill="#9b592b" stroke="#673b20" stroke-width="12"/>
-    <circle cx="1460" cy="440" r="11" fill="#ffd45b"/>
-
-    <!-- Lantai -->
-    <path d="M0 565H1600V900H0Z" fill="url(#floor)"/>
-    <g stroke="#b9a7a0" stroke-width="3" opacity=".8">
-     <path d="M0 650H1600M0 740H1600M0 830H1600"/>
-     <path d="M200 565L100 900M500 565L450 900M800 565V900M1100 565L1150 900M1400 565L1500 900"/>
-    </g>
-
-    <!-- Meja guru -->
-    <use href="#desk" x="685" y="480"/>
-    <rect x="715" y="480" width="170" height="24" rx="6" fill="#f0bc65"/>
-    <text x="800" y="545" text-anchor="middle" font-size="30">📚 💻 🌺</text>
-
-    <!-- Meja murid -->
-    <use href="#desk" x="130" y="600"/>
-    <use href="#chair" x="190" y="690"/>
-    <use href="#desk" x="480" y="610"/>
-    <use href="#chair" x="540" y="700"/>
-    <use href="#desk" x="1050" y="610"/>
-    <use href="#chair" x="1120" y="700"/>
-    <use href="#desk" x="1320" y="600"/>
-    <use href="#chair" x="1390" y="690"/>
-
-    <!-- Buku, alat tulis dan objek -->
-    <g font-size="58">
-     <text x="175" y="645">📖</text>
-     <text x="520" y="660">✏️</text>
-     <text x="630" y="660">🧽</text>
-     <text x="740" y="660">📏</text>
-     <text x="1110" y="665">👝</text>
-     <text x="1370" y="650">📒</text>
-    </g>
-
-    <!-- Kipas -->
-    <text x="75" y="510" font-size="105">🌀</text>
-    <!-- Lampu -->
-    <text x="1490" y="175" font-size="70">💡</text>
-    <!-- Tong sampah -->
-    <text x="1490" y="625" font-size="75">🗑️</text>
-    <!-- Pokok hiasan -->
-    <text x="30" y="800" font-size="90">🪴</text>
-    <text x="1510" y="800" font-size="90">🪴</text>
-
-    <!-- Label kosa kata -->
-    <g font-family="Arial" font-weight="bold" text-anchor="middle">
-     <g><rect x="55" y="515" width="160" height="70" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="135" y="548" font-size="27" fill="#8c251c">مِرْوَحَة</text><text x="135" y="575" font-size="21">Kipas</text></g>
-     <g><rect x="315" y="560" width="150" height="68" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="390" y="590" font-size="25" fill="#8c251c">كِتَاب</text><text x="390" y="615" font-size="20">Buku</text></g>
-     <g><rect x="1160" y="150" width="160" height="68" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1240" y="180" font-size="25" fill="#8c251c">دُولَاب</text><text x="1240" y="205" font-size="20">Almari</text></g>
-     <g><rect x="1050" y="175" width="170" height="68" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1135" y="205" font-size="25" fill="#8c251c">سَبُّورَة</text><text x="1135" y="230" font-size="20">Papan hitam</text></g>
-     <g><rect x="1380" y="210" width="150" height="68" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1455" y="240" font-size="25" fill="#8c251c">نَافِذَة</text><text x="1455" y="265" font-size="20">Tingkap</text></g>
-     <g><rect x="1370" y="320" width="130" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1435" y="348" font-size="25" fill="#8c251c">بَاب</text><text x="1435" y="374" font-size="20">Pintu</text></g>
-     <g><rect x="1370" y="600" width="190" height="68" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1465" y="630" font-size="24" fill="#8c251c">سَلَّةُ الْمُهْمَلَات</text><text x="1465" y="655" font-size="20">Tong sampah</text></g>
-     <g><rect x="700" y="570" width="140" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="770" y="598" font-size="25" fill="#8c251c">مَكْتَب</text><text x="770" y="625" font-size="20">Meja</text></g>
-     <g><rect x="875" y="510" width="140" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="945" y="538" font-size="25" fill="#8c251c">كُرْسِيّ</text><text x="945" y="565" font-size="20">Kerusi</text></g>
-     <g><rect x="490" y="700" width="145" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="562" y="728" font-size="25" fill="#8c251c">قَلَم</text><text x="562" y="755" font-size="20">Pen</text></g>
-     <g><rect x="650" y="700" width="155" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="727" y="728" font-size="25" fill="#8c251c">مِمْحَاة</text><text x="727" y="755" font-size="20">Pemadam</text></g>
-     <g><rect x="820" y="740" width="155" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="897" y="768" font-size="25" fill="#8c251c">مِسْطَرَة</text><text x="897" y="795" font-size="20">Pembaris</text></g>
-     <g><rect x="1090" y="690" width="175" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1177" y="718" font-size="25" fill="#8c251c">مِقْلَمَة</text><text x="1177" y="745" font-size="20">Bekas pensel</text></g>
-     <g><rect x="100" y="700" width="180" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="190" y="728" font-size="25" fill="#8c251c">دَفْتَر</text><text x="190" y="755" font-size="20">Buku latihan</text></g>
-     <g><rect x="1430" y="80" width="145" height="65" rx="18" fill="#fff4d5" stroke="#ffc83d" stroke-width="5"/><text x="1502" y="108" font-size="25" fill="#8c251c">مِصْبَاح</text><text x="1502" y="135" font-size="20">Lampu</text></g>
-    </g>
-   </svg>
-  </div>
- </div>
-
- <div id="topbar">
-  <div class="pill">📚 BAHASA ARAB TAHUN 3<br><small>فِي الْفَصْلِ · DI DALAM KELAS</small></div>
-  <button class="pill" onclick="document.documentElement.requestFullscreen?.()">⛶ Skrin penuh</button>
- </div>
- <div id="help">Seret skrin untuk pusing pandangan · Cubit untuk zum</div>
- <div id="zoom"><button class="zoom" id="plus">+</button><button class="zoom" id="minus">−</button></div>
- <button class="pill" id="reset">↺ Reset pandangan</button>
- <div id="joy"><div id="knob"></div></div>
+<div id="top">
+ <button class="mode active" data-mode="1">1. SEBUTAN</button>
+ <button class="mode" data-mode="2">2. BACAAN AYAT</button>
+ <button class="mode" data-mode="3">3. UNGKAPAN</button>
 </div>
 
-<script>
-const view=document.getElementById("view");
-const world=document.getElementById("world");
-let scale=1,rotX=0,rotY=0;
-let active=new Map(),startX=0,startY=0,baseX=0,baseY=0,pinch=0;
+<div id="info">MODE 1 · SENTUH OBJEK UNTUK MENDENGAR</div>
+<button id="reset" title="Pandangan asal">⟳</button>
 
-function draw(){
- world.style.transform=`translate(calc(-50% + ${rotX}px),calc(-50% + ${rotY}px)) scale(${scale})`;
-}
-function clamp(){
- const vw=view.clientWidth,vh=view.clientHeight;
- const w=1600*scale,h=900*scale;
- rotX=Math.max(-(w-vw)/2,Math.min((w-vw)/2,rotX));
- rotY=Math.max(-(h-vh)/2,Math.min((h-vh)/2,rotY));
-}
-view.addEventListener("pointerdown",e=>{
- if(e.target.closest("#joy"))return;
- view.setPointerCapture(e.pointerId);
- active.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(active.size===1){
-  startX=e.clientX;startY=e.clientY;
-  baseX=rotX;baseY=rotY;
- }
- if(active.size===2){
-  const p=[...active.values()];
-  pinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
- }
-});
-view.addEventListener("pointermove",e=>{
- if(!active.has(e.pointerId))return;
- active.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(active.size===1){
-  rotX=baseX+(e.clientX-startX);
-  rotY=baseY+(e.clientY-startY);
-  clamp();draw();
- }else if(active.size===2){
-  const p=[...active.values()];
-  const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-  if(pinch>0){
-   scale=Math.max(1,Math.min(2.5,scale*d/pinch));
-   pinch=d;clamp();draw();
-  }
- }
-});
-function end(e){
- active.delete(e.pointerId);
- if(active.size===1){
-  const p=[...active.values()][0];
-  startX=p.x;startY=p.y;baseX=rotX;baseY=rotY;
- }else pinch=0;
-}
-view.addEventListener("pointerup",end);
-view.addEventListener("pointercancel",end);
+<div id="panel">
+ <div id="arabic"></div>
+ <div id="meaning"></div>
+</div>
 
-function zoom(f){scale=Math.max(1,Math.min(2.5,scale*f));clamp();draw();}
-document.getElementById("plus").onclick=()=>zoom(1.2);
-document.getElementById("minus").onclick=()=>zoom(.84);
+<div id="phrases">
+ <div class="phrase" data-phrase="0">
+  <div style="font-size:27px">🪑</div>
+  <div class="ar">تَفَضَّلْ!</div>
+  <div class="ms">Silakan!</div>
+ </div>
+ <div class="phrase" data-phrase="1">
+  <div style="font-size:27px">📘</div>
+  <div class="ar">مِنْ فَضْلِكَ!</div>
+  <div class="ms">Tolong / Sila!</div>
+ </div>
+ <div class="phrase" data-phrase="2">
+  <div style="font-size:27px">⭐</div>
+  <div class="ar">مُمْتَازٌ!</div>
+  <div class="ms">Cemerlang!</div>
+ </div>
+</div>
+
+<div id="hint">Sentuh objek dalam kelas · Gerakkan jari untuk pusing · Cubit untuk zoom</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9e8);
+scene.fog=new THREE.Fog(0x91c9e8,30,65);
+
+const camera=new THREE.PerspectiveCamera(
+ 60,innerWidth/innerHeight,0.1,100
+);
+camera.position.set(0,8,17);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.getElementById("scene").appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.06;
+controls.enablePan=true;
+controls.minDistance=5;
+controls.maxDistance=29;
+controls.maxPolarAngle=Math.PI*.49;
+controls.target.set(0,2,-1);
+
+// CAHAYA
+scene.add(new THREE.HemisphereLight(0xffffff,0x657080,2));
+
+const sunlight=new THREE.DirectionalLight(0xffffff,2.5);
+sunlight.position.set(-8,15,10);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(2048,2048);
+scene.add(sunlight);
+
+// BAHAN
+const mat=(color,roughness=.75)=>new THREE.MeshStandardMaterial({
+ color,roughness
+});
+
+const wood=mat(0xb87936);
+const lightWood=mat(0xd8a45c);
+const darkWood=mat(0x70431e);
+const black=mat(0x172b32);
+const green=mat(0x087b56);
+const blue=mat(0x1478d4);
+const white=mat(0xf4f1e9);
+const metal=mat(0x9daab2,.35);
+const pink=mat(0xec69a7);
+const yellow=mat(0xffcf36);
+const red=mat(0xd73b35);
+
+// BINAAN
+function box(parent,x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+function cylinder(parent,x,y,z,r1,r2,h,material){
+ const m=new THREE.Mesh(
+  new THREE.CylinderGeometry(r1,r2,h,20),material
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ parent.add(m);
+ return m;
+}
+
+function sphere(parent,x,y,z,r,material){
+ const m=new THREE.Mesh(
+  new THREE.SphereGeometry(r,20,16),material
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// LANTAI
+box(scene,0,-.2,0,22,.4,19,mat(0xc89b65));
+
+// DINDING
+box(scene,0,5,-9.5,22,10,.35,mat(0xf1d7a8));
+box(scene,-11,5,0,.35,10,19,mat(0xe8d1ac));
+box(scene,11,5,0,.35,10,19,mat(0xe8d1ac));
+
+// SILING
+box(scene,0,10,0,22,.3,19,mat(0xf4e9d7));
+
+// TIANG DAN LIS
+for(let x of [-10.7,10.7]){
+ box(scene,x,5,-9.25,.3,10,.4,wood);
+}
+
+// OBJEK INTERAKTIF
+const objects=[];
+const clickable=[];
+
+function newObject(index,position){
+ const g=new THREE.Group();
+ g.position.set(...position);
+ g.userData.index=index;
+ scene.add(g);
+ objects[index]=g;
+ clickable.push(g);
+ return g;
+}
+
+// 1 KERUSI
+{
+ const g=newObject(0,[-7,0,2]);
+ box(g,0,1.5,0,1.7,.25,1.5,wood);
+ box(g,0,2.45,-.58,1.7,1.8,.2,lightWood);
+ for(let x of [-.65,.65])
+ for(let z of [-.55,.55])
+ box(g,x,.7,z,.16,1.4,.16,darkWood);
+}
+
+// 2 MEJA
+{
+ const g=newObject(1,[-3,0,2]);
+ box(g,0,1.6,0,3.5,.3,2.1,lightWood);
+ for(let x of [-1.45,1.45])
+ for(let z of [-.8,.8])
+ box(g,x,.8,z,.17,1.6,.17,darkWood);
+}
+
+// 3 PAPAN HITAM
+{
+ const g=newObject(2,[0,3.9,-9.25]);
+ box(g,0,0,0,5.5,2.6,.25,darkWood);
+ box(g,0,0,.16,5.15,2.25,.04,green);
+ box(g,0,-1.4,.2,5.8,.12,.5,wood);
+}
+
+// 4 PEMADAM
+{
+ const g=newObject(3,[2,-0.1,-2]);
+ box(g,0,.2,0,.9,.35,.4,white);
+ const er=box(g,0,.43,0,.9,.18,.4,pink);
+ er.rotation.z=-.12;
+}
+
+// 5 PEN
+{
+ const g=newObject(4,[3.5,.1,2]);
+ const p=cylinder(g,0,.18,0,.09,.09,1.5,blue);
+ p.rotation.z=Math.PI/2;
+ cylinder(g,.78,.18,0,.09,.01,.18,metal).rotation.z=Math.PI/2;
+}
+
+// 6 BUKU
+{
+ const g=newObject(5,[6,.1,2]);
+ box(g,0,.15,0,1.6,.22,2,blue);
+ box(g,0,.28,0,1.4,.04,1.8,white);
+ box(g,0,.32,0,.12,.04,1.8,blue);
+}
+
+// 7 BUKU LATIHAN
+{
+ const g=newObject(6,[-6,.1,-2]);
+ box(g,0,.15,0,1.5,.2,1.9,pink);
+ box(g,0,.28,0,1.35,.05,1.7,white);
+ for(let z=-.55;z<=.55;z+=.35)
+ box(g,0,.32,z,1,.02,.025,blue);
+}
+
+// 8 PEMBARIS
+{
+ const g=newObject(7,[-3,.15,-2]);
+ const r=box(g,0,.1,0,2.8,.12,.35,yellow);
+ r.rotation.y=-.35;
+}
+
+// 9 BEKAS PENSEL
+{
+ const g=newObject(8,[0,.1,2.8]);
+ box(g,0,.4,0,1.5,.7,.8,pink);
+ box(g,0,.78,0,1.45,.08,.75,red);
+ for(let x of [-.4,0,.4])
+ sphere(g,x,.84,.1,.08,yellow);
+}
+
+// 10 ALMARI
+{
+ const g=newObject(9,[8,0,-5]);
+ box(g,0,2,0,2.5,4,.9,wood);
+ box(g,-.58,2,.48,1.05,3.7,.07,lightWood);
+ box(g,.58,2,.48,1.05,3.7,.07,lightWood);
+ for(let x of [-.15,.15])
+ sphere(g,x,2,.56,.08,metal);
+ box(g,0,.15,0,2.7,.25,1,darkWood);
+}
+
+// 11 PINTU
+{
+ const g=newObject(10,[-10.7,2,-5]);
+ box(g,0,0,0,2,4.2,.18,darkWood);
+ box(g,0,0,.12,1.75,3.95,.08,wood);
+ sphere(g,.65,0,.22,.11,yellow);
+}
+
+// 12 TINGKAP
+{
+ const g=newObject(11,[5,5,-9.25]);
+ box(g,0,0,0,3.4,2.6,.18,wood);
+ box(g,0,0,.12,3.15,2.35,.05,mat(0x72c9ed));
+ box(g,0,0,.2,.12,2.35,.08,white);
+ box(g,0,0,.2,3.15,.12,.08,white);
+}
+
+// 13 KIPAS
+{
+ const g=newObject(12,[9,2,1]);
+ cylinder(g,0,1.1,0,.55,.55,.25,metal);
+ sphere(g,0,1.1,.2,.27,blue);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2;
+  const b=box(g,Math.sin(a)*.8,1.1+Math.cos(a)*.8,0,.3,1.1,.12,blue);
+  b.rotation.z=-a;
+ }
+ cylinder(g,0,.3,0,.08,.08,1.4,metal);
+}
+
+// 14 TONG SAMPAH
+{
+ const g=newObject(13,[7,0,-1]);
+ cylinder(g,0,.75,0,.65,.5,1.5,blue);
+ cylinder(g,0,1.52,0,.66,.66,.13,metal);
+}
+
+// 15 LAMPU
+{
+ const g=newObject(14,[0,6,-4]);
+ cylinder(g,0,.6,0,.04,.04,1.2,metal);
+ sphere(g,0,-.15,0,.35,yellow);
+ const bulb=new THREE.PointLight(0xffdf83,1.5,7);
+ bulb.position.set(0,-.2,.3);
+ g.add(bulb);
+}
+
+// TAMBAHAN KELAS: MEJA-MEJA
+function extraDesk(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ box(g,0,1.3,0,2.5,.2,1.5,wood);
+ for(let a of [-1,1])
+ for(let b of [-1,1])
+ box(g,a*1.05,.65,b*.58,.12,1.3,.12,darkWood);
+ scene.add(g);
+}
+extraDesk(-7,-5);
+extraDesk(3,-5);
+extraDesk(6,5);
+
+// TINGKAP SISI DAN HIASAN
+for(let x of [-10.75,10.75]){
+ for(let z of [-6,0,6]){
+  box(scene,x,5,z,.08,2.2,2.5,mat(0x70b9df));
+ }
+}
+
+// LAMPU SILING
+for(let x of [-6,0,6]){
+ const l=new THREE.PointLight(0xffe5ad,35,13);
+ l.position.set(x,8,0);
+ scene.add(l);
+}
+
+// PAPARAN MODE
+let mode=1;
+const modes=document.querySelectorAll(".mode");
+const info=document.getElementById("info");
+const panel=document.getElementById("panel");
+const phrases=document.getElementById("phrases");
+const arabic=document.getElementById("arabic");
+const meaning=document.getElementById("meaning");
+
+// KOSA KATA ASAL
+const words=[
+ {ar:"كُرْسِيٌّ",ms:"Kerusi",sentence:"هَذَا كُرْسِيٌّ",translation:"Ini kerusi."},
+ {ar:"مَكْتَبٌ",ms:"Meja",sentence:"هَذَا مَكْتَبٌ",translation:"Ini meja."},
+ {ar:"سَبُّورَةٌ",ms:"Papan hitam",sentence:"تِلْكَ سَبُّورَةٌ",translation:"Itu papan hitam."},
+ {ar:"مِمْحَاةٌ",ms:"Pemadam",sentence:"هَذِهِ مِمْحَاةٌ",translation:"Ini pemadam."},
+ {ar:"قَلَمٌ",ms:"Pen",sentence:"هَذَا قَلَمٌ",translation:"Ini pen."},
+ {ar:"كِتَابٌ",ms:"Buku",sentence:"هَذَا كِتَابٌ",translation:"Ini buku."},
+ {ar:"دَفْتَرٌ",ms:"Buku latihan",sentence:"هَذَا دَفْتَرٌ",translation:"Ini buku latihan."},
+ {ar:"مِسْطَرَةٌ",ms:"Pembaris",sentence:"هَذِهِ مِسْطَرَةٌ",translation:"Ini pembaris."},
+ {ar:"مِقْلَمَةٌ",ms:"Bekas pensel",sentence:"تِلْكَ مِقْلَمَةٌ",translation:"Itu bekas pensel."},
+ {ar:"دُولَابٌ",ms:"Almari",sentence:"ذَلِكَ دُولَابٌ",translation:"Itu almari."},
+ {ar:"بَابٌ",ms:"Pintu",sentence:"هَذَا بَابٌ",translation:"Ini pintu."},
+ {ar:"نَافِذَةٌ",ms:"Tingkap",sentence:"هَذِهِ نَافِذَةٌ",translation:"Ini tingkap."},
+ {ar:"مِرْوَحَةٌ",ms:"Kipas",sentence:"تِلْكَ مِرْوَحَةٌ",translation:"Itu kipas."},
+ {ar:"سَلَّةُ الْمُهْمَلَاتِ",ms:"Tong sampah",sentence:"ذَلِكَ سَلَّةُ الْمُهْمَلَاتِ",translation:"Itu tong sampah."},
+ {ar:"مِصْبَاحٌ",ms:"Lampu",sentence:"ذَلِكَ مِصْبَاحٌ",translation:"Itu lampu."}
+];
+
+// AUDIO ARAB
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  alert("Peranti ini tidak menyokong audio suara.");
+  return;
+ }
+ speechSynthesis.cancel();
+ const utter=new SpeechSynthesisUtterance(text);
+ utter.lang="ar-SA";
+ utter.rate=.78;
+ utter.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const arabicVoice=voices.find(v=>v.lang.startsWith("ar"));
+ if(arabicVoice) utter.voice=arabicVoice;
+ speechSynthesis.speak(utter);
+}
+
+// TUKAR MODE
+function setMode(n){
+ mode=n;
+ modes.forEach(b=>{
+  b.classList.toggle("active",Number(b.dataset.mode)===n);
+ });
+ panel.style.display="none";
+ phrases.style.display=n===3?"flex":"none";
+
+ if(n===1){
+  info.textContent="MODE 1 · SENTUH OBJEK UNTUK DENGAR SATU PERKATAAN";
+ }
+ if(n===2){
+  info.textContent="MODE 2 · SENTUH GAMBAR UNTUK DENGAR AYAT";
+ }
+ if(n===3){
+  info.textContent="MODE 3 · SENTUH UNGKAPAN HARIAN";
+ }
+ speechSynthesis.cancel();
+}
+
+modes.forEach(b=>{
+ b.addEventListener("click",()=>setMode(Number(b.dataset.mode)));
+});
+
+// SENTUH OBJEK
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+function selectObject(event){
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(clickable,true);
+ if(!hits.length)return;
+
+ let target=hits[0].object;
+ while(target && target.userData.index===undefined){
+  target=target.parent;
+ }
+ if(!target)return;
+
+ const index=target.userData.index;
+ const item=words[index];
+ if(!item)return;
+
+ if(mode===1){
+  arabic.textContent=item.ar;
+  meaning.textContent=item.ms;
+  panel.style.display="block";
+  speak(item.ar);
+ }
+ if(mode===2){
+  arabic.textContent=item.sentence;
+  meaning.textContent=item.translation;
+  panel.style.display="block";
+  speak(item.sentence);
+ }
+}
+
+renderer.domElement.addEventListener("pointerdown",selectObject);
+
+// UNGKAPAN HARIAN
+const daily=[
+ {ar:"تَفَضَّلْ!",ms:"Silakan!"},
+ {ar:"مِنْ فَضْلِكَ!",ms:"Tolong / Sila!"},
+ {ar:"مُمْتَازٌ!",ms:"Cemerlang!"}
+];
+
+document.querySelectorAll(".phrase").forEach(el=>{
+ el.addEventListener("click",()=>{
+  const item=daily[Number(el.dataset.phrase)];
+  arabic.textContent=item.ar;
+  meaning.textContent=item.ms;
+  panel.style.display="block";
+  speak(item.ar);
+ });
+});
+
+// RESET KAMERA
 document.getElementById("reset").onclick=()=>{
- scale=1;rotX=0;rotY=0;draw();
+ camera.position.set(0,8,17);
+ controls.target.set(0,2,-1);
+ controls.update();
 };
 
-const joy=document.getElementById("joy");
-const knob=document.getElementById("knob");
-let joyId=null;
-function moveStick(e){
- const r=joy.getBoundingClientRect();
- let x=e.clientX-(r.left+r.width/2);
- let y=e.clientY-(r.top+r.height/2);
- const max=r.width*.31,d=Math.hypot(x,y);
- if(d>max){x=x/d*max;y=y/d*max;}
- knob.style.left=`calc(50% + ${x}px)`;
- knob.style.top=`calc(50% + ${y}px)`;
+// ANIMASI
+function animate(){
+ requestAnimationFrame(animate);
+ controls.update();
+ renderer.render(scene,camera);
 }
-function release(){
- joyId=null;knob.style.left="50%";knob.style.top="50%";
+animate();
+
+// RESIZE
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+// Suara Arab mungkin dimuatkan selepas halaman dibuka.
+if("speechSynthesis" in window){
+ speechSynthesis.getVoices();
 }
-joy.addEventListener("pointerdown",e=>{
- e.preventDefault();joyId=e.pointerId;
- joy.setPointerCapture(e.pointerId);moveStick(e);
-});
-joy.addEventListener("pointermove",e=>{
- if(e.pointerId===joyId)moveStick(e);
-});
-joy.addEventListener("pointerup",release);
-joy.addEventListener("pointercancel",release);
 </script>
 </body>
 </html>
